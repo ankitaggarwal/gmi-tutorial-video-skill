@@ -1,0 +1,16 @@
+{
+  "name": "video-studio",
+  "owner": {
+    "name": "Video Studio team"
+  },
+  "metadata": {
+    "description": "Team tools: Video Studio turns ideas into professional explainer videos rendered on your own computer."
+  },
+  "plugins": [
+    {
+      "name": "video-studio",
+      "source": "./",
+      "description": "Idea -> planned, voiced, illustrated video rendered on your own computer (GMI models, Braintrust-versioned prompts)."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "video-studio",
+  "displayName": "Video Studio",
+  "version": "1.0.0",
+  "description": "Turn any idea into a polished explainer video: pick the format and models, Claude plans it with GMI models, and it renders on your own computer, oldest first, with live progress.",
+  "author": {
+    "name": "Video Studio team"
+  },
+  "repository": "https://github.com/ankitaggarwal/gmi-tutorial-video-skill",
+  "keywords": [
+    "video",
+    "gmi",
+    "explainer",
+    "youtube",
+    "shorts"
+  ]
+}
