@@ -8,6 +8,13 @@
 [![Built on GMI Cloud](https://img.shields.io/badge/Built%20on-GMI%20Cloud-1F6FEB)](https://www.gmicloud.ai)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)](#%EF%B8%8F-configuration--prerequisites)
 
+![Four frames from a real Video Studio explainer](docs/example-frames.jpg)
+
+*Frames from a real 82-second Question Brief, "Why your AI chatbot forgets what you said ten minutes ago". It was made
+from one line in Claude Code and rendered in 35 seconds on a laptop, for an estimated $0.18 of GMI credits.*
+
+Part of [gmi-builds](https://github.com/ankitaggarwal/gmi-builds), a series of 30 projects on GMI Cloud.
+
 ## ✨ Features & Components
 
 What gets loaded into your session when the plugin is enabled:
@@ -35,6 +42,36 @@ What gets loaded into your session when the plugin is enabled:
 
 ---
 
+## 🧭 Architecture
+
+Claude Code is only the front desk: it asks the questions and shows progress. The work is done by a small Python
+engine on your computer, which calls GMI Cloud for the script, voice and images and renders the video locally.
+
+```mermaid
+flowchart LR
+    U(["You, in Claude Code"]) --> S["make-video skill<br/>4 questions + plan"]
+    S -->|"vs.py plan"| P["planner.py"]
+    P -->|"idea to scene-by-scene script"| LLM["GMI Cloud LLM"]
+    S -->|"vs.py worker"| Q[("Render queue<br/>SQLite")]
+    Q --> J["pipeline.py"]
+    J -->|"voice-over"| V["GMI Cloud TTS"]
+    J -->|"illustrations"| I["GMI Cloud image model"]
+    J -->|"optional"| M["GMI Cloud image-to-video"]
+    J --> R["renderer.py + ffmpeg<br/>frames drawn locally"]
+    R --> O[/"MP4 + thumbnail<br/>+ YouTube text"/]
+```
+
+1. **Plan.** `planner.py` sends your idea to a GMI-hosted LLM and gets back a script: a hook, then scenes, each
+   with a layout (headline, numbers, list, comparison, chart or illustration) and the words to say.
+2. **Queue.** The plan is saved in a local SQLite queue, so videos render one at a time and survive a restart.
+3. **Media.** `pipeline.py` makes the voice-over first, scene by scene, so every scene lasts exactly as long as
+   its narration. Then it draws the illustrations, four at a time, and optionally turns some of them into short
+   AI motion clips. If a provider fails, it falls back to a backup voice or model.
+4. **Render.** `renderer.py` draws every frame on your computer and `ffmpeg` encodes it, with music and
+   captions mixed in. Nothing is rendered in the cloud, which keeps the cost to the model calls.
+
+---
+
 ## 📦 Installation
 
 ### Option 1: Via Claude Code Marketplace (Recommended)
@@ -55,7 +92,7 @@ git clone https://github.com/ankitaggarwal/gmi-tutorial-video-skill.git
 claude --plugin-dir ./gmi-tutorial-video-skill
 ```
 
-On first use, the plugin creates its own Python environment in `~/.video-studio` (1–3 minutes, once).
+On first use, the plugin creates its own Python environment in `~/.video-studio` (1-3 minutes, once).
 
 ---
 
@@ -65,6 +102,8 @@ On first use, the plugin creates its own Python environment in `~/.video-studio`
   `~/.zshrc` / `~/.bashrc`, or in the `env` block of your Claude Code `settings.json`.
 * **Dependencies:** Python 3.10 or newer on your `PATH`. Everything else (ffmpeg, Python packages) is installed
   automatically into the plugin's own environment.
+  * **On a Mac**, the built-in `python3` is often 3.9, which is too old. Install a newer one with `brew install python`
+    (or from [python.org](https://www.python.org/downloads/)), then check that `python3 --version` shows 3.10+.
 * **GPU (optional):** an NVIDIA GPU speeds up encoding; any computer works.
 * **Scope:** works in the **Claude Code CLI**, **VS Code** and the **Desktop app**. Videos render on your own
   computer, so it is not meant for browser-based `claude.ai/code` sessions.
@@ -78,8 +117,31 @@ Optional settings:
 | `BRAND_NAME`, `BRAND_DOMAIN` | Name and website shown on the videos |
 | `VSTUDIO_OUTPUT_DIR` | Where finished videos are saved (default `~/VideoStudio`) |
 
-**Cost:** each video uses your GMI credits, typically $0.05–$1 depending on the models chosen. Claude shows an
+**Cost:** each video uses your GMI credits, typically $0.05-$1 depending on the models chosen. Claude shows an
 estimate before rendering. Music and Edge TTS voices are free.
+
+---
+
+## 🎓 Tutorial: your first video in 5 minutes
+
+1. **Install** the plugin (see above) and set `GMI_API_KEY`. Restart Claude Code so it picks up the key.
+2. **Ask for a video** in one line:
+
+   ```text
+   /video-studio:make-video Why does your AI chatbot forget what you told it ten minutes ago?
+   ```
+
+3. **Answer the four questions.** For a first try pick *Question Brief*, *Balanced*, *Built-in* music and
+   captions *On*.
+4. **Read the plan.** Claude shows the title, the hook, the numbered scenes and a cost estimate, and queues
+   the video.
+5. **Wait 1-3 minutes.** Progress shows in the chat: voice, images, frames, encoding. The very first run also
+   spends 1-3 minutes setting up its Python environment.
+6. **Open the folder.** `~/VideoStudio` now has the MP4, a thumbnail and a text file with a YouTube title,
+   description and tags.
+
+That example produced the video in the frames above: 10 scenes, 82 seconds, 1080p, rendered in 35 seconds on a
+laptop, estimated at $0.18 of GMI credits.
 
 ---
 
@@ -113,7 +175,7 @@ estimate before rendering. Music and Edge TTS voices are free.
 * a **thumbnail** image,
 * a ready-to-paste **YouTube title, description and tags**.
 
-A Question Brief typically renders in 1–3 minutes, depending on your computer and whether AI motion is used.
+A Question Brief typically renders in 1-3 minutes, depending on your computer and whether AI motion is used.
 
 ---
 
