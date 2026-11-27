@@ -149,3 +149,7 @@ gmi-tutorial-video-skill/
 ├── requirements.txt
 └── README.md
 ```
+
+## License
+
+Code: MIT, see [LICENSE](LICENSE). Fonts in `assets/fonts/` keep their own SIL Open Font License, included next to each font.
